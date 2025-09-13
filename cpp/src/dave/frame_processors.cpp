@@ -10,7 +10,7 @@
 #include "utils/array_view.h"
 #include "utils/leb128.h"
 
-#if defined(_MSC_VER)
+#if defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86))
 #include <intrin.h>
 #endif
 
@@ -24,6 +24,8 @@ std::pair<bool, size_t> OverflowAdd(size_t a, size_t b)
     bool didOverflow = _addcarry_u64(0, a, b, &res);
 #elif defined(_MSC_VER) && defined(_M_IX86)
     bool didOverflow = _addcarry_u32(0, a, b, &res);
+#elif defined(_MSC_VER)
+    bool didOverflow = (res = a + b) < a;
 #else
     bool didOverflow = __builtin_add_overflow(a, b, &res);
 #endif
